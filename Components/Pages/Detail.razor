@@ -7,10 +7,8 @@
 @inject UserState UserState
 @inject IJSRuntime JSRuntime
 
-@using Microsoft.AspNetCore.Components.Web
-
 <div class="container-fluid">
-    processing @Id
+    Presentation Title: @AppState.Pres[int.Parse(Id!)].Title
     <div class="row">
         <!-- Left Pane: List of slides -->
         <div class="col-2 p-4 bg-light border rounded shadow-sm">
@@ -90,9 +88,11 @@
 
     private int currentSlide = 1;
 
+    private string? currentTextElement;
+
     private void AddTextElement()
     {
-        AppState.AddTextElement(UserState.Username, int.Parse(Id!), currentSlide);
+        currentTextElement = AppState.AddTextElement(UserState.Username, int.Parse(Id!), currentSlide);
     }
 
     private void AddSlide()
@@ -107,13 +107,10 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-
         foreach (var elm in AppState.Pres[int.Parse(Id!)].TextElements)
         {
             Console.WriteLine(elm.Id);
             await JSRuntime.InvokeVoidAsync("makeDraggable", "#" + elm.Id);
         }
     }
-
-    @* AppState.UpdateTextElementPosition(UserState.Username, presId, elementId, newX, newY); *@
 }

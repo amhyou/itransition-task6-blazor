@@ -38,7 +38,7 @@ public class GlobalAppState
         NotifyStateChanged();
     }
 
-    public void AddTextElement(string? user, int presId, int slide)
+    public string AddTextElement(string? user, int presId, int slide)
     {
         var p = new TextElement
         {
@@ -48,6 +48,7 @@ public class GlobalAppState
         Pres[presId].TextElements.Add(p);
         Console.WriteLine("text added");
         NotifyStateChanged();
+        return p.Id;
     }
 
     [JSInvokable]
