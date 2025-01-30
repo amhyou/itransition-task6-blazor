@@ -1,0 +1,119 @@
+@page "/Detail/{Id}"
+@rendermode InteractiveServer
+@inject NavigationManager Navigation
+@using collaborative_presentation.Models
+@using collaborative_presentation.Services
+@inject GlobalAppState AppState
+@inject UserState UserState
+@inject IJSRuntime JSRuntime
+
+@using Microsoft.AspNetCore.Components.Web
+
+<div class="container-fluid">
+    processing @Id
+    <div class="row">
+        <!-- Left Pane: List of slides -->
+        <div class="col-2 p-4 bg-light border rounded shadow-sm">
+            <h4 class="text-center mb-4">Slides</h4>
+            <ul class="list-group list-group-flush" id="slides-list">
+                @foreach (var i in Enumerable.Range(1, AppState.Pres[int.Parse(Id!)].Slides))
+                {
+                    @if (i == currentSlide)
+                    {
+                        <li @onclick="()=>{currentSlide=i;}"
+                            class="list-group-item list-group-item-action d-flex justify-content-between align-items-center slide-item"
+                            style="cursor: pointer;"><span>Slide @i </span><button
+                                class="btn btn-sm btn-warning">Current</button>
+                        </li>
+                    }
+                    else
+                    {
+                        <li @onclick="()=>{currentSlide=i;}"
+                            class="list-group-item list-group-item-action d-flex justify-content-between align-items-center slide-item"
+                            style="cursor: pointer;"><span>Slide @i </span><button class="btn btn-sm btn-info">View</button>
+                        </li>
+                    }
+                }
+            </ul>
+
+            <!-- Plus Button to Add New Slide -->
+            <button @onclick="AddSlide" class="btn btn-sm btn-success w-100 mt-4" id="addSlideBtn">
+                <i class="fas fa-plus-circle"></i> Add Slide
+            </button>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="col-8">
+            <!-- Top Pane: Text formatting and new text button -->
+            <div class="d-flex justify-content-between align-items-center p-3 bg-dark text-white">
+                <div>
+                    <button class="btn btn-light" id="newTextBtn" @onclick="AddTextElement">Create Text</button>
+                </div>
+                <div>
+                    <button class="btn btn-light" id="boldBtn"><b>B</b></button>
+                    <button class="btn btn-light" id="italicBtn"><i>I</i></button>
+                    <button class="btn btn-light" id="fontSizeBtn">A+</button>
+                </div>
+            </div>
+
+            <!-- Editable Slide Area -->
+            <div class="slide" id="slide">
+                @foreach (var text in AppState.Pres[int.Parse(Id!)].TextElements)
+                {
+                    @if (text.Slide == currentSlide)
+                    {
+                        <div id="@text.Id" class="editable-text draggable-text" contenteditable="true"
+                            style="position: absolute; left: @(@text.X)px; top: @(@text.Y)px;">@text.Text
+                        </div>
+                    }
+
+                }
+            </div>
+        </div>
+
+        <!-- Right Pane: Connected Users -->
+        <div class="col-2 p-3 bg-light side-pane">
+            <h4>Connected Users</h4>
+            <ul class="list-group">
+                @foreach (var user in AppState.Pres[int.Parse(Id!)].Users)
+                {
+                    <li class="list-group-item">@user</li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public string? Id { get; set; }
+
+    private int currentSlide = 1;
+
+    private void AddTextElement()
+    {
+        AppState.AddTextElement(UserState.Username, int.Parse(Id!), currentSlide);
+    }
+
+    private void AddSlide()
+    {
+        currentSlide = AppState.AddSlide(UserState.Username, int.Parse(Id!));
+    }
+
+    protected void Dispose()
+    {
+        AppState.DeleteUser(UserState.Username, int.Parse(Id!));
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+
+        foreach (var elm in AppState.Pres[int.Parse(Id!)].TextElements)
+        {
+            Console.WriteLine(elm.Id);
+            await JSRuntime.InvokeVoidAsync("makeDraggable", "#" + elm.Id);
+        }
+    }
+
+    @* AppState.UpdateTextElementPosition(UserState.Username, presId, elementId, newX, newY); *@
+}

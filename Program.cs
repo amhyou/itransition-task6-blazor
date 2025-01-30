@@ -1,10 +1,13 @@
 using collaborative_presentation.Components;
+using collaborative_presentation.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+builder.Services.AddScoped<UserState>();
+builder.Services.AddSingleton<GlobalAppState>();
 
 var app = builder.Build();
 
@@ -16,7 +19,7 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
+// app.UseHttpsRedirection();
 
 
 app.UseAntiforgery();

@@ -1,0 +1,73 @@
+@page "/List"
+@rendermode InteractiveServer
+@inject NavigationManager Navigation
+@using collaborative_presentation.Models
+@using collaborative_presentation.Services
+@inject GlobalAppState AppState
+@inject UserState UserState
+
+<PageTitle>List of Presentations</PageTitle>
+
+<div class="container">
+    <div class="card mb-4">
+        <div class="card-header">
+            <h2 class="mb-0">All Presentations</h2>
+        </div>
+        <div class="card-body">
+
+            <div class="form-group mr-2">
+                <input @bind="PTitle" type="text" class="form-control w-50" id="presentationTitle"
+                    name="presentationTitle" placeholder="Enter presentation title" required>
+            </div>
+            <br />
+            <button @onclick="AddPresentation" class="btn btn-primary">Add Presentation</button>
+
+        </div>
+        <div class="card-body">
+            <table class="table table-striped table-bordered">
+                <thead class="thead-dark">
+                    <tr>
+                        <th scope="col">
+                            Title
+                            <span class="fa fa-caret-down"></span>
+                        </th>
+                        <th scope="col">Author</th>
+                        <th scope="col">Uploaded</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in AppState.Pres.OrderByDescending(p => p.CreatedAt))
+                    {
+
+                        <tr style="cursor:pointer;" @onclick="()=>PresDetail(item.Id)">
+                            <td>@item.Title</td>
+                            <td>@item.User</td>
+                            <td>@item.CreatedAt</td>
+                        </tr>
+
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+@code {
+    private string PTitle = "";
+
+    private void AddPresentation()
+    {
+        if (!string.IsNullOrWhiteSpace(PTitle))
+        {
+            AppState.AddPresentation(UserState.Username, PTitle);
+            PTitle = "";
+        }
+    }
+
+    private void PresDetail(int id)
+    {
+        AppState.AddUser(UserState.Username, id);
+        Navigation.NavigateTo($"/Detail/{id}");
+    }
+}
